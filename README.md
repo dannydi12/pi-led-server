@@ -104,28 +104,24 @@ name.
 
 The audio effects react to sound that a phone or computer hears through its microphone and
 streams to the Pi. Browsers only allow the microphone on secure (HTTPS) pages, so the plain
-`http://` address won't work for this. The simplest way to get an HTTPS address is
-[Tailscale](https://tailscale.com), which gives the Pi a private address with a real certificate:
+`http://` address won't work for this. If you have a domain on
+[Cloudflare](https://www.cloudflare.com), a Cloudflare Tunnel gives the remote an HTTPS address
+that works from anywhere, without opening any ports on your router:
 
-1. Install Tailscale on the Pi and sign it in:
+1. In Cloudflare's Zero Trust dashboard, go to Networks, then Tunnels, and create a tunnel of
+   type Cloudflared.
+2. Run the install command it shows on the Pi. It installs `cloudflared` and runs it as a service
+   that starts on boot.
+3. In the tunnel's settings, add a public hostname such as `lights.example.com`, with service type
+   HTTP and URL `localhost:80`.
 
-   ```bash
-   curl -fsSL https://tailscale.com/install.sh | sh
-   sudo tailscale up
-   ```
+Then open `https://lights.example.com` on your phone and sign in with the token again, since this
+is a different address to the browser. The `http://` address keeps working on your home network,
+including when the internet is down.
 
-2. Serve the remote over HTTPS on your tailnet:
-
-   ```bash
-   sudo tailscale serve --bg 80
-   ```
-
-   If Tailscale asks you to turn on HTTPS certificates for your tailnet, follow the link it
-   prints.
-
-3. Install the Tailscale app on your phone, sign in to the same account, and open
-   `https://<machine>.<tailnet>.ts.net` (the command in step 2 prints the exact address). Sign in
-   with the token again, since this is a different address to the browser.
+Anyone on the internet can reach that address, and only the API token stands between them and
+your lights. To make Cloudflare ask for a login before a request reaches the Pi, add a Cloudflare
+Access application for the hostname.
 
 Then choose an audio effect and start listening. If the phone stops sending sound for more than
 a second, the audio effects treat it as silence.

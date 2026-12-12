@@ -31,9 +31,7 @@ function InsecureContextNotice() {
       <p className="font-medium text-ink">This browser won't share the microphone here.</p>
       <p className="mt-2 text-ink-muted">
         Browsers only let a page use the microphone when it's loaded over HTTPS, or from the same computer. To
-        listen from a phone, run{" "}
-        <code className="rounded bg-panel px-1.5 py-0.5 text-glow">tailscale serve --bg 8000</code> on the Pi
-        (with the server's port, if it isn't 8000), then open the https address it prints on the phone.
+        listen from a phone, open the remote at its https address. The README explains how to give the Pi one.
       </p>
     </div>
   );
