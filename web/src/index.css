@@ -1,0 +1,113 @@
+@import "tailwindcss";
+
+/* Every colour the remote's own chrome uses. Components use these tokens only; the colours of
+   the strip itself (preview pixels, palette swatches, picked colours) come from the server. */
+@theme {
+  --color-*: initial;
+  --color-night: #07080c;
+  --color-panel: #0f1118;
+  --color-panel-raised: #171a24;
+  --color-line: #232838;
+  --color-line-strong: #343b52;
+  --color-ink: #eef0f6;
+  --color-ink-muted: #9298ab;
+  --color-ink-faint: #5d6377;
+  --color-glow: #ffc56e;
+  --color-glow-soft: #ffc56e26;
+  --color-on-glow: #1b1205;
+  --color-danger: #ff7a7a;
+  --color-danger-soft: #ff7a7a1f;
+  --color-live: #7dffb2;
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-night);
+    color: var(--color-ink);
+    color-scheme: dark;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    min-height: 100dvh;
+    font-feature-settings: "tnum";
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-glow);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* A range input drawn as a track that fills up to the thumb. The component sets `--fill` to
+     how far along the value is, as a percentage. */
+  .slider {
+    appearance: none;
+    height: 2.75rem;
+    width: 100%;
+    background: transparent;
+    cursor: pointer;
+    touch-action: pan-y;
+  }
+
+  .slider::-webkit-slider-runnable-track {
+    height: 0.5rem;
+    border-radius: 9999px;
+    background: linear-gradient(to right, var(--color-glow) var(--fill), var(--color-line) var(--fill));
+  }
+
+  .slider::-moz-range-track {
+    height: 0.5rem;
+    border-radius: 9999px;
+    background: linear-gradient(to right, var(--color-glow) var(--fill), var(--color-line) var(--fill));
+  }
+
+  .slider::-webkit-slider-thumb {
+    appearance: none;
+    margin-top: -0.5rem;
+    height: 1.5rem;
+    width: 1.5rem;
+    border-radius: 9999px;
+    background: var(--color-ink);
+    box-shadow:
+      0 0 0 4px var(--color-night),
+      0 0 18px var(--color-glow);
+  }
+
+  .slider::-moz-range-thumb {
+    height: 1.5rem;
+    width: 1.5rem;
+    border: none;
+    border-radius: 9999px;
+    background: var(--color-ink);
+    box-shadow:
+      0 0 0 4px var(--color-night),
+      0 0 18px var(--color-glow);
+  }
+
+  /* The native colour picker, shown as one rounded swatch of the picked colour. */
+  .color-well {
+    appearance: none;
+    cursor: pointer;
+    border: none;
+    padding: 0;
+    background: transparent;
+  }
+
+  .color-well::-webkit-color-swatch-wrapper {
+    padding: 0;
+  }
+
+  .color-well::-webkit-color-swatch {
+    border: none;
+    border-radius: 0.75rem;
+  }
+
+  .color-well::-moz-color-swatch {
+    border: none;
+    border-radius: 0.75rem;
+  }
+}
