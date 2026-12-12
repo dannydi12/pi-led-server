@@ -1,180 +1,242 @@
+# Pi LED Server
 
-# Raspberry Pi LED Server
+A Raspberry Pi drives a WS2812B LED strip and serves a web remote for it. Open the remote on your
+phone, tap a light show, and change its colours, speed and brightness while you watch a live
+preview. The strip can also react to music through your phone's microphone, start a scene by
+itself at a set time (a sunrise at 7:00 on weekdays, say), and take commands from scripts and
+home automation over a small HTTP API.
 
-[![CodeFactor](https://www.codefactor.io/repository/github/dannydi12/pi-led-server/badge)](https://www.codefactor.io/repository/github/dannydi12/pi-led-server)
+The strip comes back to whatever it was showing after a restart or a power cut.
 
-Finally, a project that provides a turn-key solution for setting up remotely-controlled LEDs on a Raspberry Pi with Express. This project allows users to get up and running with WS281x LED strips while also providing a simple API server for granular control.
+## What you need
 
-## Benefits and Features
+- A Raspberry Pi 2 or newer, running Raspberry Pi OS. The commands below assume Trixie.
+- A WS2812B strip. Everything here is set up for 150 LEDs, but any length works.
+- A separate 5 V power supply for the strip. Each LED draws up to 60 mA at full white, so 150
+  LEDs can draw 9 A. The server dims the strip to stay within whatever rating you give it (see
+  [Install](#install)), so a smaller supply is safe as long as you tell the server its rating.
+- A few jumper wires. A 330 ohm resistor and a 3.3 V to 5 V level shifter (such as a 74AHCT125)
+  are optional but help.
 
-* It's RESTful
-* It's modular
-* Includes sound visualizers
-* Abstracted but easily customizable
-* Can be integrated with digital assistants or used for home automation
-* Implemented in digital experiences (escape rooms, etc)
-* Just plain beautiful to install in your room
+## Wiring
 
-## Quick Start
+The strip has three wires: 5 V, ground (GND) and data in (DIN). Pin numbers below are the
+physical pin numbers on the Pi's 40-pin header.
 
-A separate repository for a React front end can be found [here](https://github.com/dannydi12/pi-led-client). 
+| Strip | Connect to                                                         |
+| ----- | ------------------------------------------------------------------ |
+| 5 V   | The power supply's +5 V. **Never** the Pi's 5 V pins.              |
+| GND   | The power supply's ground **and** the Pi's pin 6 (GND).            |
+| DIN   | The Pi's pin 12, which is GPIO 18.                                 |
 
-### Prerequisites
+- The Pi and the strip must share a ground, or the data signal has nothing to be measured against
+  and the colours come out garbled.
+- Power the Pi from its own USB supply. A strip at full brightness pulls far more current than
+  the Pi can pass through.
+- A 330 ohm resistor in the data wire, close to the strip, protects the first LED from spikes.
+- The Pi's data signal is 3.3 V and the strip expects 5 V. Many strips work with 3.3 V anyway,
+  though it's below what the chips are rated for; if yours flickers or shows wrong colours, put a
+  level shifter between pin 12 and DIN.
+- The Pi's onboard analog audio uses the same hardware as GPIO 18, so the installer turns it off.
 
-For one thing, you'll need a Raspberry Pi 3 or newer and a WS281x LED strip.
+## Install
 
-Make sure you have Node installed. If not, go to [Node's download page]([https://nodejs.org/en/](https://nodejs.org/en/)). 
-Or just run this to get the latest version of Node:
-```
-curl -sL https://deb.nodesource.com/setup_10.x | sudo -E bash -
-sudo apt install -y nodejs
-```
-Then, check node is working:
-```
-node --version
-```
-Also NPM:
-```
-npm --version
-```
+You install and update from a Mac (or any computer with bash) that has this repository, `uv`,
+Node.js and SSH access to the Pi.
 
-Ensure that you have Python 3.x running on your Raspberry Pi. You can check that by running:
+1. Flash Raspberry Pi OS onto the Pi, turn on SSH, and make sure you can sign in with
+   `ssh pi@raspberrypi.local` (use your own user and address).
+2. From anywhere in this repository, set the Pi's SSH address and run the deploy script with
+   your LED power supply's rating in milliamps, for example 4000 for a 4 A supply:
 
-```
-python --version
-```
+   ```bash
+   export PI_SSH_TARGET=pi@raspberrypi.local
+   deploy/deploy.sh 4000
+   ```
 
-Check for Python's package manager, pip.
+The script builds the web remote and the server, copies them to the Pi, and runs
+`deploy/install.sh` there. That asks for your password once (for `sudo`), then:
 
-```
-pip --version
-```
+- installs the system packages it needs and turns off the onboard audio,
+- installs the server into `/opt/pi-led` and the remote into `/opt/pi-led/web`,
+- writes the settings to `/etc/pi-led/pi-led.env` with a new random API token, the first time
+  only,
+- installs and starts the `pi-led` systemd service, and waits until it answers.
 
-## Setup
+If the installer says the onboard audio is still loaded, reboot the Pi once with `sudo reboot`.
 
-### Installing
+**The power supply's rating** is required the first time you deploy: the output is dimmed so the
+strip never draws more than it, which keeps the supply from being overloaded. Later deploys keep
+the settings file as it is, so to change it afterwards, edit `PI_LED_MAX_MILLIAMPS` in
+`/etc/pi-led/pi-led.env` on the Pi and restart the service.
 
-1. Clone the project: `git clone https://github.com/dannydi12/pi-led-server`
-2. Enter the directory with `cd pi-led-server` 
-3. Install with NPM: `npm i`
-4. Install python dependencies: `sudo pip install rpi_ws281x`
-5. Install the deployment tool: `sudo npm i pm2 -g`
-6. Open the 'example.env' file with your favorite text editor and change the API key to something secure. I recommend using a [password generator]([https://passwordsgenerator.net/](https://passwordsgenerator.net/)) to make a strong key.
-7. Rename 'example.env' to '.env' with `mv example.env .env`
-8. View or edit `[name of project folder]/src/routines/lib/config.py`. Notice that `LED_COUNT` has been set to 150 but feel free to change that to whatever amount of LEDs you have (just make sure you have the proper power supply). `LED_BRIGHTNESS` represents the default brightness, you can make it brighter by setting it to 255.
-9. Edit `api.sh` with the full absolute path to the `pi-led-server` folder
-11. Deploy: `sudo pm2 start webserver.sh` and then `sudo pm2 save`
+**Updating** is the same command without the rating: run `deploy/deploy.sh` again. Your settings,
+token, current scene and schedules stay as they are.
 
-That should be all that's needed to get everything installed. If you are having issues with `pm2`, just run `sudo npm start` in the folder to turn on the server. 
+### Looking after the Pi
 
-**Note: the server startup command requires `sudo` because it needs root privileges to access the LED strip.**
-
-## Hardware
-
-The following instructions were pulled from the [Audio Reactive LED Strip repository](https://github.com/scottlawsonbc/audio-reactive-led-strip) by @scottlawsonbc:
-
-*Since the Raspberry Pi is a 3.3V device, the best practice is to use a logic level converter to shift the 3.3V logic to 5V logic (WS2812 LEDs use 5V logic).*
-
-*Although a logic level converter is the best practice, sometimes it will still work if you simply connect the LED strip directly to the Raspberry Pi.*
-
-*You cannot power the LED strip using the Raspberry Pi GPIO pins, you need to have an external 5V power supply.*
-
-*The connections are:*
-
-* *Connect GND on the power supply to GND on the LED strip and GND on the Raspberry Pi (they MUST share a common GND connection)*
-* *Connect +5V on the power supply to +5V on the LED strip*
-* *Connect a PWM GPIO pin on the Raspberry Pi to the data pin on the LED strip. If using the Raspberry Pi 2 or 3, then try Pin 18(GPIO5).*
-
-## Usage
-
-Several LED routines have already been pre-programmed to set a coding structure guide and so any newcomer can get started as quickly as possible. So let's get started!
-
-**Reminder: I built out a React front end to abstract all of this to a simple interface. That project can be found [here](https://github.com/dannydi12/pi-led-client).**
-
-Simply send HTTP requests to the API to control the LED strip.
-
-Get a list of available routines that can be executed:
-```
-curl --request GET 'http://[raspberrypi-ip]:8000/routines' \
---header 'Authorization:[your-secret-key]'
-```
-Execute the 'Random Color Fill' routine:
-```
-curl --request PUT 'http://[raspberrypi-ip]:8000/routines?name=random%20color%20fill' \
---header 'Authorization:[your-secret-key]'
+```bash
+sudo systemctl status pi-led          # is it running?
+journalctl -u pi-led -f               # follow its log
+sudo nano /etc/pi-led/pi-led.env      # change a setting (LED count, pin, power supply, port)
+sudo systemctl restart pi-led         # apply the change
 ```
 
-Here are all the possible parameters that can be sent:
+Every setting is described in [`server/.env.example`](server/.env.example).
 
- - name: string (ex: `Color Flash`) **this is the only required query**
- - brightness: integer between 0 - 255 (ex: `200` )
- - delay: integer representing time in milliseconds (ex: `1000`)
- - colorType: string that can only be `hex` or `rgb` 
-	 - if the user picks `rgb`, the following is required:
-		 - r: integer between 0 - 255 (ex: `200` )
-		 - g: integer between 0 - 255 (ex: `200` )
-		 - b: integer between 0 - 255 (ex: `200` )
-	 - if the user picks `hex`, the following is required:
-		 - hex: hexadecimal to control color (ex: `eb4034`)
+## Using the remote
 
-#### Example
+Open `http://<pi>/` (for example `http://raspberrypi.local/`) in a browser on the same network and
+sign in with the API token. To read the token, run this on the Pi:
 
-This should set the whole strip to the color green. Here are the settings being used:
- - name: `set color`
- - brightness: `100`
- - delay: `60`
- - colorType: `rgb`
-	 - r: `0`
-	 - g: `255`
-	 - b: `0`
-```
-curl --request PUT 'http://[raspberrypi-ip]:8000/routines?name=set%20color&brightness=100&delay=60&colorType=rgb&r=0&g=255&b=0' \
---header 'Authorization:[your-secret-key]'
+```bash
+sudo grep PI_LED_API_TOKEN /etc/pi-led/pi-led.env
 ```
 
-Don't forget to include the `Authorization` header in your requests.
+The browser remembers you for a year. Changing the token in the settings file signs every browser
+out.
 
-## Customize
+The remote shows every preset as a button: tap one to crossfade to it, then fine-tune its
+settings. Every light show from the original version of this project is there under its old
+name.
 
-![project file tree](screens/tree.png)
+### Listening to music with your phone
 
-* Add a routine listing and see existing routines: `pi-led-server/src/routines/routine-manifest.js`
-* Alter LED-related configurations: `pi-led-server/src/routines/lib/config.py`
-* Alter API server configurations: `pi-led-server/config.js`
+The audio effects react to sound that a phone or computer hears through its microphone and
+streams to the Pi. Browsers only allow the microphone on secure (HTTPS) pages, so the plain
+`http://` address won't work for this. The simplest way to get an HTTPS address is
+[Tailscale](https://tailscale.com), which gives the Pi a private address with a real certificate:
 
-### Add a New Routine
+1. Install Tailscale on the Pi and sign it in:
 
-1. Copy the contents of `pi-led-server/src/routines/lib/template.py`
-2. Create new file in `pi-led-server/src/routines` named `[routine name].py`
-3. Paste the boilerplate code the `template.py`
-4. Add an entry to `pi-led-server/src/routines/routine-manifest.js`
+   ```bash
+   curl -fsSL https://tailscale.com/install.sh | sh
+   sudo tailscale up
+   ```
 
+2. Serve the remote over HTTPS on your tailnet:
 
-## Enabling Sound Visualization
+   ```bash
+   sudo tailscale serve --bg 80
+   ```
 
-This repo also comes with a built-in sound visualizer (thanks to [Scott Lawson's Audio Reactive LED Strip](https://github.com/scottlawsonbc/audio-reactive-led-strip)). To enable it, simply follow the instructions [here](https://github.com/scottlawsonbc/audio-reactive-led-strip#installation-for-raspberry-pi).
+   If Tailscale asks you to turn on HTTPS certificates for your tailnet, follow the link it
+   prints.
 
-Once your mic is setup and the proper python libraries are installed. Go to `pi-led-server/src/routines/routine-manifest.js` and uncomment the three visualizer routines. 
+3. Install the Tailscale app on your phone, sign in to the same account, and open
+   `https://<machine>.<tailnet>.ts.net` (the command in step 2 prints the exact address). Sign in
+   with the token again, since this is a different address to the browser.
 
-I haven't had a chance to properly integrate the code, so the visualizers still have their own config file. Go to `pi-led-server/src/routines/visualizer/config.py` and set `N_PIXELS` to however many LEDs you have. Just make sure you round down to the nearest even number (no odd numbers).
+Then choose an audio effect and start listening. If the phone stops sending sound for more than
+a second, the audio effects treat it as silence.
 
+## The HTTP API
 
-## Built With
+Scripts send the token as a bearer token. Read it on the Pi as shown above, then keep it in a
+shell variable:
 
-* [rpi-ws281x-python](https://github.com/rpi-ws281x/rpi-ws281x-python) for controlling/accessing the LEDs
-* [Audio Reactive LED Strip](https://github.com/scottlawsonbc/audio-reactive-led-strip) by @scottlawsonbc for sound visualization routines
-* Node
-* Python
-* Express
+```bash
+TOKEN='paste-the-token-here'
+PI=http://raspberrypi.local
+```
 
-## Authors
+See what's showing:
 
-* **Daniel DiVenere** - *Initial work* - [Portfolio](https://danthebuilder.com)
+```bash
+curl -H "Authorization: Bearer $TOKEN" $PI/api/state
+```
 
-## Contributing
+List the presets, effects and palettes. Each effect comes with a JSON schema for its settings,
+which tells you every setting's name, range and default.
 
-I'm always looking for ways to better my projects. Feel free to make a pull request or submit an issue.
+```bash
+curl -H "Authorization: Bearer $TOKEN" $PI/api/presets
+curl -H "Authorization: Bearer $TOKEN" $PI/api/effects
+curl -H "Authorization: Bearer $TOKEN" $PI/api/palettes
+```
+
+Show a scene: an effect and any of its settings. Settings you leave out take their defaults. This
+sweeps a wide green eye along the strip, a little faster than normal:
+
+```bash
+curl -X PUT -H "Authorization: Bearer $TOKEN" $PI/api/scene \
+  --json '{"effect": "scanner", "params": {"paint": {"kind": "color", "color": "#00ff00"}, "speed": 1.5, "width": 20}}'
+```
+
+Show a preset by sending its scene (this uses [jq](https://jqlang.org)):
+
+```bash
+curl -H "Authorization: Bearer $TOKEN" $PI/api/presets \
+  | jq '.[] | select(.id == "rainbow") | .scene' \
+  | curl -X PUT -H "Authorization: Bearer $TOKEN" $PI/api/scene --json @-
+```
+
+Turn the strip off or on, and set its brightness from 0 to 1:
+
+```bash
+curl -X PUT -H "Authorization: Bearer $TOKEN" $PI/api/power --json '{"power": false}'
+curl -X PUT -H "Authorization: Bearer $TOKEN" $PI/api/brightness --json '{"brightness": 0.3}'
+```
+
+Schedules live under `/api/schedules`. The full API, with every request and response, is
+documented at `http://<pi>/docs`.
+
+## Developing on a Mac
+
+You don't need a Pi to work on this. The simulator driver renders frames without a strip, and the
+remote's live preview shows what the strip would.
+
+Start the server, from `server/`:
+
+```bash
+uv sync
+cp .env.example .env      # then put a long random token in it
+mkdir -p .state
+set -a; . ./.env; set +a; uv run pi-led
+```
+
+Start the remote, from `web/`, in a second terminal:
+
+```bash
+npm install
+npm run dev
+```
+
+Open http://localhost:5173 and sign in with the token from `server/.env`. Vite reloads the remote
+as you edit it and passes API calls through to the server on port 8000.
+
+Before committing, run the checks:
+
+```bash
+# from server/
+uv run ruff format && uv run ruff check && uv run pyright && uv run pytest
+# from web/
+npm run check
+```
+
+## How it works
+
+The server is one Python process (FastAPI) that owns the strip.
+
+- An **effect** draws the whole strip for a moment in time: given the seconds since it started, it
+  returns every LED's colour. Effects never sleep or loop, so they stop the moment another scene
+  is chosen and any frame can be tested on its own.
+- **Paint** is either one colour or a palette, so one motion (a scanner, a chase, twinkles) works
+  both in a single colour and in many.
+- A **palette** is a loop of colours that effects sample along the strip. Its colours are
+  blended in OKLab, a colour space that matches how eyes see, so gradients look even.
+- A **scene** is an effect and its settings. A **preset** is a named scene that the remote shows
+  as a button.
+- The **engine** draws 50 frames a second on its own thread and crossfades from one scene to the
+  next, and when the power goes off or on.
+- The **output stage** turns each frame into the bytes the strip receives. It applies the
+  brightness, corrects for how eyes see brightness (gamma), and dims the whole frame whenever the
+  strip would draw more current than the power supply's rating. That **power limit** applies to
+  every effect, so no light show can overload the supply.
+
+If you want to change the code or add an effect, start with [CLAUDE.md](CLAUDE.md) and the rules
+in [`.claude/rules/`](.claude/rules/).
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE.md](LICENSE.md) file for details
+MIT. See [LICENSE.md](LICENSE.md).

@@ -1,0 +1,60 @@
+[project]
+name = "pi-led"
+version = "0.1.0"
+description = "Drives a WS281x LED strip from a Raspberry Pi and serves its web remote."
+authors = [
+    { name = "Daniel Di Venere", email = "51178597+dannydi12@users.noreply.github.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.168.0",
+    "numpy>=2.5.5",
+    "pydantic>=2.14.4",
+    "uvicorn>=0.56.0",
+    "websockets>=17.4",
+]
+
+[project.optional-dependencies]
+pi = [
+    "rpi-ws281x>=5.0.0 ; platform_machine == 'aarch64' or platform_machine == 'armv7l'",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.15,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.18.1",
+    "pyright>=1.1.414",
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+]
+
+[project.scripts]
+pi-led = "pi_led.main:run"
+
+[tool.ruff]
+line-length = 110
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "A", "C4", "SIM", "RET", "PTH", "RUF", "S", "ASYNC", "PL"]
+ignore = ["PLR0913", "PLR2004"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]
+"typings/**" = ["N802"]
+# The ws281x driver imports rpi_ws281x when it opens the strip, because that library only installs on a Pi.
+"src/pi_led/strips.py" = ["PLC0415"]
+
+[tool.pyright]
+typeCheckingMode = "strict"
+pythonVersion = "3.13"
+include = ["src", "tests"]
+stubPath = "typings"
+# rpi_ws281x is typed by our own stubs but only installed on the Pi, so its source is missing elsewhere.
+reportMissingModuleSource = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
