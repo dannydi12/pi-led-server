@@ -13,6 +13,10 @@ from pydantic import BaseModel, ConfigDict, Field
 from pi_led.color import Frame, HexColor, parse_hex, solid
 from pi_led.palettes import PALETTES, PaletteId
 
+GOLDEN_RATIO_STEP = 0.618034
+"""A step round a palette that never lands near a colour it used recently, so a sequence of colours
+taken this far apart looks random while consecutive ones always differ."""
+
 
 class ColorPaint(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)

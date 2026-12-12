@@ -84,6 +84,19 @@ class Effect[ParamsT: EffectParams](ABC):
         """
 
 
+class FrameClock:
+    """Measures the time between frames, for effects whose state (sparks, heat) moves on each frame."""
+
+    def __init__(self) -> None:
+        self._previous_t = 0.0
+
+    def tick(self, t: float) -> float:
+        """Seconds since the previous tick, or since the effect started on the first one."""
+        elapsed_seconds = t - self._previous_t
+        self._previous_t = t
+        return elapsed_seconds
+
+
 EFFECTS: dict[str, type[Effect[EffectParams]]] = {}
 
 
