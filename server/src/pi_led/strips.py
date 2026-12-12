@@ -20,7 +20,7 @@ class SimulatedStrip:
 
 
 class Ws281xStrip:
-    """A WS281x strip driven by the Pi's PWM, PCM or SPI hardware. Needs root for /dev/mem."""
+    """A WS281x strip driven by the Pi's PWM or PCM hardware. Needs root for /dev/mem."""
 
     frequency_hz = 800_000
     dma_channel = 10
