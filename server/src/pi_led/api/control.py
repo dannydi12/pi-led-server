@@ -8,12 +8,11 @@ from pydantic import BaseModel, ConfigDict, Field, JsonValue
 from pi_led.api.auth import Auth
 from pi_led.color import HexColor
 from pi_led.effects import EFFECTS
-from pi_led.effects.base import Category
+from pi_led.effects.base import Category, Scene
 from pi_led.engine import Engine
 from pi_led.lights import Lights, ScheduleNotFoundError
 from pi_led.palettes import PALETTES, PaletteId
 from pi_led.presets import PRESETS
-from pi_led.scene import Scene
 from pi_led.schedules import Schedule, ScheduleInput
 from pi_led.state import Brightness
 

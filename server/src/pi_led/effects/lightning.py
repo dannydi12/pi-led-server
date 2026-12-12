@@ -67,7 +67,11 @@ class Lightning(Effect[LightningParams]):
         distance = np.abs(np.arange(self.led_count) - center)
         self._bolt = np.clip(1 - distance / half_width, 0, 1) ** 0.5
         self._strike_started_at = t
-        self._next_strike_at = t + float(self._flash_ends[-1]) + self._seconds_to_next_strike()
+        self._next_strike_at = t + self._seconds_to_next_strike()
 
     def _seconds_to_next_strike(self) -> float:
+        """A random wait, counted from the start of a strike, so strikes average `strikes_per_minute`.
+
+        A strike that comes while another is still flashing replaces it.
+        """
         return float(self.rng.exponential(60 / self.params.strikes_per_minute))

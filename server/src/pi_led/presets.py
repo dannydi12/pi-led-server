@@ -1,13 +1,13 @@
 """Named scenes the web remote offers as one-tap buttons.
 
-Every light show from the original project is here under its old name, so none is lost now that
-several of them share one effect with different paint.
+Every light show from the original project is here under the name its users know. Several are the
+same effect with different paint or timing.
 """
 
 from dataclasses import dataclass
 
 from pi_led.effects.aurora import Aurora, AuroraParams
-from pi_led.effects.base import NoParams
+from pi_led.effects.base import NoParams, Scene
 from pi_led.effects.breathe import Breathe, BreatheParams
 from pi_led.effects.chase import Chase, ChaseParams
 from pi_led.effects.comet import Comet, CometParams
@@ -30,7 +30,6 @@ from pi_led.effects.spectrum import Spectrum
 from pi_led.effects.sunrise import Sunrise, SunriseParams
 from pi_led.effects.twinkle import Twinkle, TwinkleParams
 from pi_led.effects.wipe import Wipe, WipeParams
-from pi_led.scene import Scene
 
 
 @dataclass(frozen=True)

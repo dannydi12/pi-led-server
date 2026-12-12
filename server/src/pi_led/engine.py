@@ -14,9 +14,8 @@ import numpy as np
 from pi_led.audio import AudioFeed
 from pi_led.color import Frame
 from pi_led.effects import Effect, EffectParams
-from pi_led.effects.base import EffectContext
+from pi_led.effects.base import EffectContext, Scene
 from pi_led.output import Pixels, estimate_milliamps, to_pixels
-from pi_led.scene import Scene
 from pi_led.strips import Strip
 
 FRAMES_PER_SECOND = 50

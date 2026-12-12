@@ -5,9 +5,8 @@ import pytest
 
 from pi_led.audio import BAND_COUNT, AudioFeed
 from pi_led.effects import EFFECTS
-from pi_led.effects.base import EffectContext
+from pi_led.effects.base import EffectContext, Scene
 from pi_led.presets import PRESETS, Preset
-from pi_led.scene import Scene
 
 FRAME_TIMES = (*np.arange(0, 3, 0.02), 61.0, 100_000.0)
 """Three seconds of frames at the engine's rate, so stateful effects get going, then two jumps ahead."""
