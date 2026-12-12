@@ -47,7 +47,7 @@ class Settings(BaseModel):
     color_order: ColorOrder
     """The order the strip's chips expect colour bytes in. Most WS2812B strips are GRB."""
 
-    max_milliamps: int = Field(gt=0)
+    max_milliamps: int
     """The power supply's rating. The output is dimmed so the strip's estimated draw never exceeds it."""
 
     state_dir: DirectoryPath
