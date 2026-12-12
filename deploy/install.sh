@@ -21,9 +21,10 @@ if [[ ! -f $env_file && ! $max_milliamps =~ ^[1-9][0-9]*$ ]]; then
   exit 1
 fi
 
+# piwheels builds numpy against the system OpenBLAS rather than bundling it, so it needs libopenblas0.
 echo "Installing system packages"
 missing_packages=()
-for package in python3-venv python3-dev build-essential curl; do
+for package in python3-venv python3-dev build-essential curl libopenblas0; do
   if [[ $(dpkg-query --show --showformat='${db:Status-Status}' "$package" 2>/dev/null) != installed ]]; then
     missing_packages+=("$package")
   fi
