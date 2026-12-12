@@ -6,8 +6,8 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from pi_led.effects.base import Scene
 from pi_led.effects.flow import Flow, FlowParams
-from pi_led.scene import Scene
 from pi_led.schedules import Schedule
 
 type Brightness = Annotated[float, Field(ge=0, le=1, description="0 is off, 1 is full brightness.")]

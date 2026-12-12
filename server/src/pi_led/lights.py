@@ -5,8 +5,8 @@ import logging
 from datetime import date, datetime
 from uuid import UUID
 
+from pi_led.effects.base import Scene
 from pi_led.engine import Engine
-from pi_led.scene import Scene
 from pi_led.schedules import Schedule, ScheduleInput, ShowScene, TurnOff
 from pi_led.state import SavedState, StateStore
 

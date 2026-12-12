@@ -1,6 +1,55 @@
 """Every effect, imported here so that each registers itself in `EFFECTS`."""
 
-from pi_led.effects import breathe, flow, scanner, solid, sunrise
+from pi_led.effects import (
+    aurora,
+    breathe,
+    chase,
+    comet,
+    confetti,
+    energy,
+    fill,
+    fire,
+    flow,
+    lightning,
+    ocean,
+    plasma,
+    pulse,
+    scanner,
+    scroll,
+    showcase,
+    signal,
+    solid,
+    spectrum,
+    sunrise,
+    twinkle,
+    wipe,
+)
 from pi_led.effects.base import EFFECTS, Effect, EffectParams
 
-__all__ = ["EFFECTS", "Effect", "EffectParams", "breathe", "flow", "scanner", "solid", "sunrise"]
+__all__ = [
+    "EFFECTS",
+    "Effect",
+    "EffectParams",
+    "aurora",
+    "breathe",
+    "chase",
+    "comet",
+    "confetti",
+    "energy",
+    "fill",
+    "fire",
+    "flow",
+    "lightning",
+    "ocean",
+    "plasma",
+    "pulse",
+    "scanner",
+    "scroll",
+    "showcase",
+    "signal",
+    "solid",
+    "spectrum",
+    "sunrise",
+    "twinkle",
+    "wipe",
+]

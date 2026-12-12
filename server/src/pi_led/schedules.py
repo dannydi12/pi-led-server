@@ -6,7 +6,7 @@ from uuid import UUID, uuid4
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from pi_led.scene import Scene
+from pi_led.effects.base import Scene
 
 type Weekday = Literal["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
 
