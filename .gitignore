@@ -1,4 +1,8 @@
-node_modules
+.DS_Store
 .env
-package-lock.json
-*.pyc
+__pycache__/
+.venv/
+.pytest_cache/
+.ruff_cache/
+node_modules/
+web/dist/
