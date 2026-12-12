@@ -23,8 +23,7 @@ CapabilityBoundingSet=CAP_SYS_RAWIO CAP_NET_BIND_SERVICE
 NoNewPrivileges=yes
 
 # Only the two devices rpi_ws281x opens for a strip on a PWM or PCM pin, plus /dev/null and the
-# other harmless pseudo-devices that "closed" always allows. A strip on the SPI pin (GPIO 10)
-# would also need /dev/spidev0.0 and /dev/gpiomem.
+# other harmless pseudo-devices that "closed" always allows.
 DevicePolicy=closed
 DeviceAllow=/dev/mem rw
 DeviceAllow=/dev/vcio rw

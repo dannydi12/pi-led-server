@@ -45,7 +45,7 @@ npm run check      # tsc --strict and eslint
 npm run build      # build to web/dist
 
 # Pi (from the repo root)
-deploy/deploy.sh   # build the remote, copy everything to the Pi and restart the service
+PI_SSH_TARGET=pi@raspberrypi.local deploy/deploy.sh  # build, copy to the Pi and restart the service
 ```
 
 ## Rules

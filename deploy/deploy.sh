@@ -1,13 +1,12 @@
 #!/usr/bin/env bash
 # Builds the web remote and the server, copies them to the Pi and installs them there.
-# Usage: deploy/deploy.sh [max-milliamps]
+# Usage: PI_SSH_TARGET=pi@raspberrypi.local deploy/deploy.sh [max-milliamps]
 #
-# max-milliamps is the LED power supply's rating, used only on the first install (see install.sh).
-# Set PI_LED_HOST_SSH to deploy to a different Pi.
+# PI_SSH_TARGET is the Pi's SSH address. max-milliamps is the LED power supply's rating, required
+# on the first install and ignored after that (see install.sh).
 set -euo pipefail
 
-host=${PI_LED_HOST_SSH:-daniel@192.168.0.185}
-pi_address=${host#*@}
+host=${PI_SSH_TARGET:?Set PI_SSH_TARGET to the Pi\'s SSH address, such as pi@raspberrypi.local}
 repo=$(cd "$(dirname "$0")/.." && pwd)
 build_dir=$(mktemp -d)
 trap 'rm -rf "$build_dir"' EXIT
@@ -34,6 +33,3 @@ scp -rq "$release" "$host:$remote_dir"
 echo "Installing on $host"
 # -t gives sudo a terminal to ask for the password on.
 ssh -t "$host" "sudo bash $remote_dir/pi-led/install.sh ${1:-} && rm -rf $remote_dir"
-
-curl --silent --show-error --fail --max-time 5 "http://$pi_address/api/health" >/dev/null
-echo "Deployed. Open the remote at http://$pi_address/"

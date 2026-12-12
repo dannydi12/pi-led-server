@@ -45,15 +45,14 @@ You install and update from a Mac (or any computer with bash) that has this repo
 Node.js and SSH access to the Pi.
 
 1. Flash Raspberry Pi OS onto the Pi, turn on SSH, and make sure you can sign in with
-   `ssh daniel@192.168.0.185` (use your own user and address).
-2. From anywhere in this repository, run:
+   `ssh pi@raspberrypi.local` (use your own user and address).
+2. From anywhere in this repository, set the Pi's SSH address and run the deploy script with
+   your LED power supply's rating in milliamps, for example 4000 for a 4 A supply:
 
    ```bash
-   deploy/deploy.sh
+   export PI_SSH_TARGET=pi@raspberrypi.local
+   deploy/deploy.sh 4000
    ```
-
-   To deploy to a different Pi, set its SSH address first:
-   `PI_LED_HOST_SSH=pi@raspberrypi.local deploy/deploy.sh`.
 
 The script builds the web remote and the server, copies them to the Pi, and runs
 `deploy/install.sh` there. That asks for your password once (for `sudo`), then:
@@ -66,13 +65,13 @@ The script builds the web remote and the server, copies them to the Pi, and runs
 
 If the installer says the onboard audio is still loaded, reboot the Pi once with `sudo reboot`.
 
-**The power supply's rating.** The first install assumes an 8 A supply. If yours is smaller, pass
-its rating in milliamps the first time you deploy, for example `deploy/deploy.sh 4000` for a 4 A
-supply. Later deploys keep the settings file as it is, so to change it afterwards, edit
-`PI_LED_MAX_MILLIAMPS` in `/etc/pi-led/pi-led.env` on the Pi and restart the service.
+**The power supply's rating** is required the first time you deploy: the output is dimmed so the
+strip never draws more than it, which keeps the supply from being overloaded. Later deploys keep
+the settings file as it is, so to change it afterwards, edit `PI_LED_MAX_MILLIAMPS` in
+`/etc/pi-led/pi-led.env` on the Pi and restart the service.
 
-**Updating** is the same command: run `deploy/deploy.sh` again. Your settings, token, current scene
-and schedules stay as they are.
+**Updating** is the same command without the rating: run `deploy/deploy.sh` again. Your settings,
+token, current scene and schedules stay as they are.
 
 ### Looking after the Pi
 
@@ -87,7 +86,7 @@ Every setting is described in [`server/.env.example`](server/.env.example).
 
 ## Using the remote
 
-Open `http://<pi>/` (for example `http://192.168.0.185/`) in a browser on the same network and
+Open `http://<pi>/` (for example `http://raspberrypi.local/`) in a browser on the same network and
 sign in with the API token. To read the token, run this on the Pi:
 
 ```bash
@@ -138,7 +137,7 @@ shell variable:
 
 ```bash
 TOKEN='paste-the-token-here'
-PI=http://192.168.0.185
+PI=http://raspberrypi.local
 ```
 
 See what's showing:

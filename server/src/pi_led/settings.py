@@ -11,9 +11,11 @@ ENV_PREFIX = "PI_LED_"
 
 
 class GpioPin(IntEnum):
-    """The BCM pins rpi_ws281x can drive a strip from, named for the hardware that generates the signal."""
+    """The BCM pins rpi_ws281x can drive a strip from, named for the hardware that generates the signal.
 
-    SPI = 10
+    The SPI pin, GPIO 10, is left out: it needs /dev/spidev0.0, which the systemd unit doesn't allow.
+    """
+
     PWM_ALTERNATE = 12
     PWM = 18
     PCM = 21

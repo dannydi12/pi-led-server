@@ -2,11 +2,12 @@
 # Installs or updates the LED server on the Pi from the release files beside this script, which
 # deploy.sh builds and copies over. Runs on the Pi as root: sudo bash install.sh [max-milliamps]
 #
-# max-milliamps is the LED power supply's rating. It is only used the first time, when this
-# script writes /etc/pi-led/pi-led.env; after that, change PI_LED_MAX_MILLIAMPS in that file.
+# max-milliamps is the LED power supply's rating. It is required the first time, when this script
+# writes /etc/pi-led/pi-led.env, and ignored after that; to change it, edit PI_LED_MAX_MILLIAMPS
+# in that file.
 set -euo pipefail
 
-max_milliamps=${1:-8000}
+max_milliamps=${1:-}
 release=$(dirname "$(readlink -f "$0")")
 install_dir=/opt/pi-led
 env_file=/etc/pi-led/pi-led.env
@@ -15,8 +16,8 @@ if [[ $EUID -ne 0 ]]; then
   echo "Run this as root: sudo bash $0" >&2
   exit 1
 fi
-if [[ ! $max_milliamps =~ ^[1-9][0-9]*$ ]]; then
-  echo "The power supply's rating must be a whole number of milliamps, such as 8000." >&2
+if [[ ! -f $env_file && ! $max_milliamps =~ ^[1-9][0-9]*$ ]]; then
+  echo "Pass the LED power supply's rating in milliamps for the first install, such as: deploy/deploy.sh 4000" >&2
   exit 1
 fi
 
@@ -82,9 +83,10 @@ systemctl enable pi-led.service
 systemctl restart pi-led.service
 
 echo "Waiting for the server to answer"
+port=$(sed -n 's/^PI_LED_PORT=//p' "$env_file")
 for _ in {1..60}; do
-  if curl --silent --fail --max-time 2 http://127.0.0.1/api/health >/dev/null; then
-    echo "The server is up."
+  if curl --silent --fail --max-time 2 "http://127.0.0.1:$port/api/health" >/dev/null; then
+    echo "The server is up. Open the remote at http://$(hostname -I | cut -d' ' -f1):$port/"
     echo "To read the API token: sudo grep PI_LED_API_TOKEN $env_file"
     if [[ -d /sys/module/snd_bcm2835 ]]; then
       echo "The onboard audio is still loaded and will garble the strip. Reboot the Pi: sudo reboot"
