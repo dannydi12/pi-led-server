@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Effect, Params } from "../../api/client";
 import { useEffects, useShowScene, useStripState } from "../../api/queries";
+import { groupBy } from "../../components/groupBy";
 import { labelFor, withDefaults } from "../../components/settings/fields";
 import { SettingsForm } from "../../components/settings/SettingsForm";
 import { EmptyNotice, ErrorNotice, Loading, MutationError } from "../../components/States";
@@ -27,7 +28,7 @@ export function Effects() {
   }
 
   const selected = effects.data.find((effect) => effect.id === selectedId);
-  const groups = Map.groupBy(effects.data, (effect) => effect.category);
+  const groups = groupBy(effects.data, (effect) => effect.category);
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start">
       <div className={`space-y-8 ${selected === undefined ? "" : "hidden lg:block"}`}>

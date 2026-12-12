@@ -31,9 +31,9 @@ function InsecureContextNotice() {
       <p className="font-medium text-ink">This browser won't share the microphone here.</p>
       <p className="mt-2 text-ink-muted">
         Browsers only let a page use the microphone when it's loaded over HTTPS, or from the same computer. To
-        listen from a phone, serve the remote over HTTPS with{" "}
-        <code className="rounded bg-panel px-1.5 py-0.5 text-glow">tailscale serve</code> on the Pi, as the
-        README describes, and open that address instead.
+        listen from a phone, run{" "}
+        <code className="rounded bg-panel px-1.5 py-0.5 text-glow">tailscale serve --bg 8000</code> on the Pi
+        (with the server's port, if it isn't 8000), then open the https address it prints on the phone.
       </p>
     </div>
   );
@@ -43,23 +43,32 @@ function Microphone() {
   const [listening, setListening] = useState<Listening>({ kind: "off" });
   const [levels, setLevels] = useState<Uint8Array>(SILENCE);
   const stopListening = useRef<StopListening | null>(null);
+  const onScreen = useRef(false);
 
   // Leaving the screen lets go of the microphone.
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    onScreen.current = true;
+    return () => {
+      onScreen.current = false;
       stopListening.current?.();
-    },
-    [],
-  );
+    };
+  }, []);
 
   async function start() {
     setListening({ kind: "starting" });
     try {
-      stopListening.current = await startListening(setLevels, () => {
+      const stop = await startListening(setLevels, () => {
         stopListening.current = null;
         setLevels(SILENCE);
         setListening({ kind: "failed", message: "Lost the connection to the strip. Start listening again." });
       });
+      // The browser's permission prompt doesn't block the page, so the user may have left the
+      // screen while it was open; nothing would be left to stop the microphone then.
+      if (!onScreen.current) {
+        stop();
+        return;
+      }
+      stopListening.current = stop;
       setListening({ kind: "on" });
     } catch (error) {
       setListening({ kind: "failed", message: microphoneErrorMessage(error) });

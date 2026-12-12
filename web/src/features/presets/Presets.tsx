@@ -1,5 +1,6 @@
 import type { Effect, Palette, Preset } from "../../api/client";
 import { useEffects, usePalettes, usePresets, useShowScene, useStripState } from "../../api/queries";
+import { groupBy } from "../../components/groupBy";
 import { paletteGradient } from "../../components/PaletteSwatch";
 import { effectOf, isSameScene } from "../../components/scenes";
 import { labelFor, paintAt, settingFields, stringAt, withDefaults } from "../../components/settings/fields";
@@ -47,7 +48,7 @@ export function Presets() {
     return <EmptyNotice title="No presets yet">The server doesn't list any presets.</EmptyNotice>;
   }
 
-  const groups = Map.groupBy(presets.data, (preset) => effectOf(effects.data, preset.scene).category);
+  const groups = groupBy(presets.data, (preset) => effectOf(effects.data, preset.scene).category);
   const palettesById = new Map(palettes.data.map((palette) => [palette.id, palette]));
   return (
     <div className="space-y-8">
