@@ -20,6 +20,9 @@ class ScheduleNotFoundError(LookupError):
 
 
 class Lights:
+    """Changed only from the event loop, by the API routes and the schedule check, so changes run one
+    at a time: each reads the saved state, changes it and rewrites the whole file."""
+
     def __init__(self, engine: Engine, store: StateStore, state: SavedState) -> None:
         self._engine = engine
         self._store = store
