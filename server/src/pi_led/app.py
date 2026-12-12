@@ -65,17 +65,19 @@ def health_router() -> APIRouter:
 
 
 def web_router(web_dir: Path) -> APIRouter:
-    """Serves the built web remote, with `index.html` for any path that isn't a file (the remote's routes)."""
-    root = web_dir.resolve()
+    """Serves the built web remote, with `index.html` for any path that isn't a file (the remote's routes).
+
+    The files are listed once at startup and each request is looked up in that list, so a request's
+    path never reaches the file system and can't name a file outside `web_dir`.
+    """
+    files = {file.relative_to(web_dir).as_posix(): file for file in web_dir.rglob("*") if file.is_file()}
+    index = web_dir / "index.html"
     router = APIRouter(include_in_schema=False)
 
     def serve(path: str) -> FileResponse:
         if path.startswith("api/"):
             raise HTTPException(status.HTTP_404_NOT_FOUND)
-        requested = (root / path).resolve()
-        if requested.is_file() and requested.is_relative_to(root):
-            return FileResponse(requested)
-        return FileResponse(root / "index.html")
+        return FileResponse(files.get(path, index))
 
     router.add_api_route("/{path:path}", serve, methods=["GET"])
     return router

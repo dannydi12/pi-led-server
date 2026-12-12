@@ -66,6 +66,9 @@ class BrightnessChange(BaseModel):
 
 
 class ControlApi:
+    """The routes that change the lights are async, so they run one at a time on the event loop as
+    `Lights` needs, rather than on FastAPI's thread pool."""
+
     def __init__(self, lights: Lights, engine: Engine, led_count: int, max_milliamps: int) -> None:
         self._lights = lights
         self._engine = engine
@@ -112,32 +115,32 @@ class ControlApi:
             estimated_milliamps=self._engine.estimated_milliamps(),
         )
 
-    def show_scene(self, scene: Scene) -> StripState:
+    async def show_scene(self, scene: Scene) -> StripState:
         """Crossfade to `scene` and turn the strip on."""
         self._lights.show(scene)
         return self.get_state()
 
-    def set_power(self, change: PowerChange) -> StripState:
+    async def set_power(self, change: PowerChange) -> StripState:
         self._lights.set_power(change.power)
         return self.get_state()
 
-    def set_brightness(self, change: BrightnessChange) -> StripState:
+    async def set_brightness(self, change: BrightnessChange) -> StripState:
         self._lights.set_brightness(change.brightness)
         return self.get_state()
 
     def list_schedules(self) -> list[Schedule]:
         return list(self._lights.state.schedules)
 
-    def add_schedule(self, schedule: ScheduleInput) -> Schedule:
+    async def add_schedule(self, schedule: ScheduleInput) -> Schedule:
         return self._lights.add_schedule(schedule)
 
-    def replace_schedule(self, schedule_id: UUID, schedule: ScheduleInput) -> Schedule:
+    async def replace_schedule(self, schedule_id: UUID, schedule: ScheduleInput) -> Schedule:
         try:
             return self._lights.replace_schedule(schedule_id, schedule)
         except ScheduleNotFoundError as error:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "No schedule with that id") from error
 
-    def delete_schedule(self, schedule_id: UUID) -> None:
+    async def delete_schedule(self, schedule_id: UUID) -> None:
         try:
             self._lights.delete_schedule(schedule_id)
         except ScheduleNotFoundError as error:

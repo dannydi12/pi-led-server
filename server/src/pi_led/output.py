@@ -35,4 +35,5 @@ def to_pixels(frame: Frame, brightness: float, max_milliamps: int) -> Pixels:
     budget = max_milliamps - idle
     if lit > budget:
         duty *= budget / lit
-    return np.rint(duty * 255).astype(np.uint8)
+    # Rounding down, so the bytes sent never draw more than the duty the limit allowed.
+    return np.floor(duty * 255).astype(np.uint8)

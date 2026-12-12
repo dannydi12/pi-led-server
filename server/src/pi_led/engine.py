@@ -102,7 +102,7 @@ class Engine:
         frame_seconds = 1 / FRAMES_PER_SECOND
         next_frame = time.monotonic()
         while not self._stopped.is_set():
-            pixels = self._render(time.monotonic(), frame_seconds)
+            pixels = self._render(frame_seconds)
             self._strip.show(pixels)
             with self._lock:
                 self._pixels = pixels
@@ -114,8 +114,10 @@ class Engine:
                 continue
             self._stopped.wait(delay)
 
-    def _render(self, now: float, frame_seconds: float) -> Pixels:
+    def _render(self, frame_seconds: float) -> Pixels:
         with self._lock:
+            # Read the clock under the lock, so a scene that `show` just started is never in the future.
+            now = time.monotonic()
             current, previous = self._current, self._previous
             crossfade = min((now - self._crossfade_started_at) / CROSSFADE_SECONDS, 1)
             if crossfade >= 1:

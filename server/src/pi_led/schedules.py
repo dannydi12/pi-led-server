@@ -4,7 +4,7 @@ from datetime import date, datetime, time, timedelta
 from typing import Annotated, Literal
 from uuid import UUID, uuid4
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
 from pi_led.effects.base import Scene
 
@@ -32,6 +32,12 @@ class TurnOff(BaseModel):
 type ScheduleAction = Annotated[ShowScene | TurnOff, Field(discriminator="kind")]
 
 
+def _to_local_minute(at: time) -> time:
+    if at.tzinfo is not None:
+        raise ValueError("Give the time without a time zone: schedules run in the Pi's local time")
+    return at.replace(second=0, microsecond=0)
+
+
 class ScheduleInput(BaseModel):
     """A schedule as the web remote creates or edits it."""
 
@@ -39,7 +45,11 @@ class ScheduleInput(BaseModel):
 
     name: Annotated[str, Field(min_length=1, max_length=60)]
     enabled: bool
-    at: time = Field(description="Local time of day, to the minute, in the Pi's time zone.")
+    at: Annotated[
+        time,
+        AfterValidator(_to_local_minute),
+        Field(description="Local time of day in the Pi's time zone. Seconds are dropped."),
+    ]
     days: Annotated[frozenset[Weekday], Field(min_length=1)]
     action: ScheduleAction
 
@@ -62,7 +72,7 @@ class Schedule(ScheduleInput):
     def is_due(self, now: datetime, last_run: date | None) -> bool:
         """Whether to run at `now` (local time): it's enabled, today is one of its days, its time
         passed less than `GRACE` ago, and it hasn't already run today."""
-        starts = datetime.combine(now.date(), self.at.replace(second=0, microsecond=0))
+        starts = datetime.combine(now.date(), self.at)
         return (
             self.enabled
             and WEEKDAYS[now.weekday()] in self.days
