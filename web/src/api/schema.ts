@@ -22,8 +22,7 @@ export interface paths {
          * @description Exchange the API token for a session cookie.
          */
         post: operations["sign_in_api_session_post"];
-        /** Sign Out */
-        delete: operations["sign_out_api_session_delete"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -295,7 +294,7 @@ export interface components {
             /**
              * At
              * Format: time
-             * @description Local time of day, to the minute, in the Pi's time zone.
+             * @description Local time of day in the Pi's time zone. Seconds are dropped.
              */
             at: string;
             /** Days */
@@ -320,7 +319,7 @@ export interface components {
             /**
              * At
              * Format: time
-             * @description Local time of day, to the minute, in the Pi's time zone.
+             * @description Local time of day in the Pi's time zone. Seconds are dropped.
              */
             at: string;
             /** Days */
@@ -436,24 +435,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
-            };
-        };
-    };
-    sign_out_api_session_delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
         };
     };

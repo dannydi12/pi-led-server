@@ -41,16 +41,6 @@ export function useSignIn() {
   });
 }
 
-export function useSignOut() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: () => send(api.DELETE("/api/session")),
-    onSuccess: () => {
-      queryClient.setQueryData(queryKeys.session, false);
-    },
-  });
-}
-
 export function useStripState() {
   return useQuery({
     queryKey: queryKeys.state,

@@ -68,9 +68,6 @@ class Auth:
             samesite="strict",
         )
 
-    def sign_out(self, response: Response) -> None:
-        response.delete_cookie(SESSION_COOKIE, httponly=True, samesite="strict")
-
     def check_session(self) -> None:
         """Succeeds when the caller is signed in, so the remote knows whether to ask for the token."""
 
@@ -78,11 +75,11 @@ class Auth:
         router = APIRouter(prefix="/api/session", tags=["session"])
         no_content = status.HTTP_204_NO_CONTENT
         router.add_api_route("", self.sign_in, methods=["POST"], status_code=no_content)
-        signed_in = [Depends(self.require)]
         router.add_api_route(
-            "", self.sign_out, methods=["DELETE"], status_code=no_content, dependencies=signed_in
-        )
-        router.add_api_route(
-            "", self.check_session, methods=["GET"], status_code=no_content, dependencies=signed_in
+            "",
+            self.check_session,
+            methods=["GET"],
+            status_code=no_content,
+            dependencies=[Depends(self.require)],
         )
         return router
