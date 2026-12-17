@@ -65,7 +65,7 @@ def test_every_route_except_health_and_sign_in_needs_the_token(
         assert client.request(method, path, headers=signed_in).status_code != 401, (method, path)
 
 
-def test_session_cookie_signs_the_browser_in_and_out(client: TestClient, settings: Settings) -> None:
+def test_session_cookie_signs_the_browser_in(client: TestClient, settings: Settings) -> None:
     signed_in = client.post("/api/session", json={"token": settings.api_token.get_secret_value()})
 
     assert signed_in.status_code == 204
@@ -73,9 +73,6 @@ def test_session_cookie_signs_the_browser_in_and_out(client: TestClient, setting
     assert {"httponly", "samesite=strict"} <= cookie_attributes
     assert client.get("/api/state").status_code == 200
     assert client.get("/api/session").status_code == 204
-
-    assert client.delete("/api/session").status_code == 204
-    assert client.get("/api/state").status_code == 401
 
 
 def test_wrong_token_gets_no_session(client: TestClient) -> None:

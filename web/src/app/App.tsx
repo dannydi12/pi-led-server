@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { useSession, useSignOut } from "../api/queries";
+import { useSession } from "../api/queries";
 import { ErrorNotice, Loading } from "../components/States";
 import { Effects } from "../features/effects/Effects";
 import { Listen } from "../features/listen/Listen";
@@ -46,7 +46,6 @@ export function App() {
 
 function Remote() {
   const [screen, setScreen] = useState<Screen>("now-playing");
-  const signOut = useSignOut();
 
   return (
     <div className="min-h-dvh pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-12">
@@ -71,15 +70,6 @@ function Remote() {
                 </button>
               ))}
             </nav>
-            <button
-              type="button"
-              onClick={() => {
-                signOut.mutate();
-              }}
-              className="text-xs text-ink-faint transition-colors hover:text-ink"
-            >
-              Sign out
-            </button>
           </div>
           <div className="py-3">
             <StripPreview />
