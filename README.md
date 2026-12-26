@@ -93,8 +93,10 @@ sign in with the API token. To read the token, run this on the Pi:
 sudo grep PI_LED_API_TOKEN /etc/pi-led/pi-led.env
 ```
 
-The browser remembers you for a year. Changing the token in the settings file signs every browser
-out.
+The browser remembers you for a year from the last time you opened the remote. To change the
+token, edit `PI_LED_API_TOKEN` in that file and run `sudo systemctl restart pi-led`. That signs
+every browser out. The token can be as short as you like, but anyone who guesses it controls your
+lights, so keep it long if the remote is reachable from the internet.
 
 The remote shows every preset as a button: tap one to crossfade to it, then fine-tune its
 settings. Every light show from the original version of this project is there under its old

@@ -10,5 +10,6 @@
   systemd unit. Never commit a real `.env`; `server/.env.example` documents every variable.
 - Never print secrets: no `cat` of an env file, no token in logs, error messages, commits or PR
   text. Check a variable is set with `grep -q '^PI_LED_API_TOKEN=' file && echo set`.
-- The API token is at least 24 characters, compared in constant time (`hmac.compare_digest`),
-  and the browser only ever holds an HttpOnly, SameSite=Strict session cookie derived from it.
+- The API token can be any length the owner chooses, but never empty. It is compared in constant
+  time (`hmac.compare_digest`), and the browser only ever holds an HttpOnly, SameSite=Lax session
+  cookie derived from it.

@@ -4,6 +4,11 @@ Scripts and shortcuts send it as `Authorization: Bearer <token>`. The web remote
 for a session cookie that JavaScript can't read, so the token never sits in the browser's storage.
 The cookie holds an HMAC of the token rather than the token itself, so changing the token signs
 every browser out.
+
+The cookie is SameSite=Lax rather than Strict so that opening the remote from a link or a home
+screen icon still counts as signed in. Every request that changes the strip is a PUT, POST or
+DELETE, which Lax never sends the cookie with from another site. The remote's check on every
+load sends the cookie again with a fresh year, so a browser that's used never runs out.
 """
 
 import hashlib
@@ -60,16 +65,24 @@ class Auth:
         """Exchange the API token for a session cookie."""
         if not hmac.compare_digest(body.token.encode(), self._token):
             raise HTTPException(status.HTTP_401_UNAUTHORIZED, "That token isn't right")
+        self._set_session_cookie(response)
+
+    def check_session(self, request: Request, response: Response) -> None:
+        """Succeeds when the caller is signed in, so the remote knows whether to ask for the token.
+
+        A browser gets its cookie back with a fresh year. A script that sent the token gets none.
+        """
+        if SESSION_COOKIE in request.cookies:
+            self._set_session_cookie(response)
+
+    def _set_session_cookie(self, response: Response) -> None:
         response.set_cookie(
             SESSION_COOKIE,
             self._session.decode(),
             max_age=SESSION_MAX_AGE_SECONDS,
             httponly=True,
-            samesite="strict",
+            samesite="lax",
         )
-
-    def check_session(self) -> None:
-        """Succeeds when the caller is signed in, so the remote knows whether to ask for the token."""
 
     def router(self) -> APIRouter:
         router = APIRouter(prefix="/api/session", tags=["session"])

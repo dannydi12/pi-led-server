@@ -32,7 +32,7 @@ class Settings(BaseModel):
 
     model_config = ConfigDict(extra="forbid", frozen=True, hide_input_in_errors=True)
 
-    api_token: SecretStr = Field(min_length=24)
+    api_token: SecretStr = Field(min_length=1)
     """The API's shared secret: sent as `Authorization: Bearer <token>`, or exchanged for a session cookie."""
 
     host: str

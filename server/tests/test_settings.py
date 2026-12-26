@@ -22,6 +22,14 @@ def test_valid_environment_is_parsed_and_other_variables_are_ignored(
     assert settings.web_dir is None
 
 
+def test_short_token_is_accepted_and_empty_token_is_rejected(environment: dict[str, str]) -> None:
+    short = load_settings({**environment, "PI_LED_API_TOKEN": "short"})
+    assert short.api_token.get_secret_value() == "short"
+
+    with pytest.raises(ValidationError, match="api_token"):
+        load_settings({**environment, "PI_LED_API_TOKEN": ""})
+
+
 def test_unknown_variable_is_rejected(environment: dict[str, str]) -> None:
     with pytest.raises(ValidationError, match="led_cuont"):
         load_settings({**environment, "PI_LED_LED_CUONT": "150"})

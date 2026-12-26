@@ -70,9 +70,17 @@ def test_session_cookie_signs_the_browser_in(client: TestClient, settings: Setti
 
     assert signed_in.status_code == 204
     cookie_attributes = {part.strip().lower() for part in signed_in.headers["set-cookie"].split(";")}
-    assert {"httponly", "samesite=strict"} <= cookie_attributes
+    assert {"httponly", "samesite=lax"} <= cookie_attributes
     assert client.get("/api/state").status_code == 200
     assert client.get("/api/session").status_code == 204
+
+
+def test_checking_the_session_renews_the_cookie(client: TestClient, settings: Settings) -> None:
+    signed_in = client.post("/api/session", json={"token": settings.api_token.get_secret_value()})
+
+    checked = client.get("/api/session")
+
+    assert checked.headers["set-cookie"] == signed_in.headers["set-cookie"]
 
 
 def test_wrong_token_gets_no_session(client: TestClient) -> None:
